@@ -3,9 +3,8 @@
     "name": "Extract Text from PDF",
     "description": "Extract text content from all pages of a PDF document",
     "input": {
-      "operation": "extract-text",
+      "action": "extract-text",
       "pdfUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-      "outputFormat": "json",
       "saveToKeyValueStore": false
     }
   },
@@ -13,21 +12,27 @@
     "name": "Merge Specific Pages",
     "description": "Create a new PDF with only pages 1, 3, and 5 from the original",
     "input": {
-      "operation": "merge-pages",
+      "action": "merge-pages",
       "pdfUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-      "pageNumbers": "0,2,4",
-      "outputFormat": "pdf",
+      "pageNumbers": [0, 2, 4],
       "saveToKeyValueStore": true
     }
   },
   {
-    "name": "Merge Pages with JSON Array Format",
-    "description": "Merge pages using JSON array notation",
+    "name": "Convert HTML to PDF",
+    "description": "Convert HTML string to PDF using Chrome/Playwright",
     "input": {
-      "operation": "merge-pages",
-      "pdfUrl": "https://example.com/document.pdf",
-      "pageNumbers": "[0, 1, 3, 5, 7]",
-      "outputFormat": "pdf",
+      "action": "html-to-pdf",
+      "html": "<html><head><title>Sample Document</title></head><body><h1>Hello World</h1><p>This is a sample HTML document that will be converted to PDF.</p><ul><li>Item 1</li><li>Item 2</li></ul></body></html>",
+      "saveToKeyValueStore": true
+    }
+  },
+  {
+    "name": "Convert URL to PDF",
+    "description": "Convert a website URL to PDF using Chrome/Playwright", 
+    "input": {
+      "action": "url-to-pdf",
+      "pdfUrl": "https://example.com",
       "saveToKeyValueStore": true
     }
   },
@@ -35,20 +40,17 @@
     "name": "Extract Text with Base64 Input",
     "description": "Extract text from a base64-encoded PDF",
     "input": {
-      "operation": "extract-text",
+      "action": "extract-text",
       "pdfBase64": "JVBERi0xLjQKJeLjz9MKNCAwIG9iago8PC9MZW5ndGggMzA+PgpzdHJlYW0KeJwr5HIK4TI2U...",
-      "outputFormat": "json",
       "saveToKeyValueStore": false
     }
   },
   {
-    "name": "Extract First 3 Pages Text",
-    "description": "Extract and merge only first 3 pages, then extract their text",
+    "name": "Complex HTML to PDF",
+    "description": "Convert complex HTML with CSS styling to PDF",
     "input": {
-      "operation": "merge-pages",
-      "pdfUrl": "https://www.africau.edu/images/default/sample.pdf",
-      "pageNumbers": "0,1,2",
-      "outputFormat": "pdf",
+      "action": "html-to-pdf",
+      "html": "<!DOCTYPE html><html><head><style>body{font-family:Arial,sans-serif;margin:40px;}.header{color:#333;border-bottom:2px solid #007acc;padding-bottom:10px;}.content{margin-top:20px;line-height:1.6;}.highlight{background-color:#ffff99;padding:5px;}</style></head><body><div class='header'><h1>Business Report</h1></div><div class='content'><p>This is a <span class='highlight'>highlighted</span> business report with custom styling.</p><table border='1' style='border-collapse:collapse;width:100%;'><tr><th>Month</th><th>Revenue</th></tr><tr><td>January</td><td>$10,000</td></tr><tr><td>February</td><td>$12,000</td></tr></table></div></body></html>",
       "saveToKeyValueStore": true
     }
   }

@@ -3,10 +3,11 @@
   "type": "object",
   "schemaVersion": 1,
   "properties": {
-    "operation": {
-      "title": "Operation Performed",
+    "action": {
+      "title": "Action Performed",
       "type": "string",
-      "description": "The operation that was performed"
+      "description": "The action that was performed",
+      "enum": ["extract-text", "merge-pages", "html-to-pdf", "url-to-pdf"]
     },
     "status": {
       "title": "Status",
@@ -34,26 +35,28 @@
       "nullable": true
     },
     "mergedPdfUrl": {
-      "title": "Merged PDF URL",
-      "type": "string",
-      "description": "URL to download the merged PDF (for merge-pages operation)",
+      "title": "Generated PDF URL",
+      "type": "string", 
+      "description": "URL to download the generated PDF (for merge-pages, html-to-pdf, or url-to-pdf operations)",
       "nullable": true
     },
     "mergedPdfKey": {
       "title": "Key-Value Store Key",
       "type": "string",
-      "description": "Key in Apify's Key-Value Store where merged PDF is saved",
+      "description": "Key in Apify's Key-Value Store where generated PDF is saved",
       "nullable": true
     },
     "totalPages": {
       "title": "Total Pages",
       "type": "integer",
-      "description": "Total number of pages in the original PDF"
+      "description": "Total number of pages in the original PDF (for text extraction operations)",
+      "nullable": true
     },
     "processedPages": {
-      "title": "Processed Pages",
+      "title": "Processed Pages", 
       "type": "integer",
-      "description": "Number of pages processed"
+      "description": "Number of pages processed (for merge operations)",
+      "nullable": true
     },
     "error": {
       "title": "Error Message",
@@ -62,5 +65,5 @@
       "nullable": true
     }
   },
-  "required": ["operation", "status"]
+  "required": ["action", "status"]
 }

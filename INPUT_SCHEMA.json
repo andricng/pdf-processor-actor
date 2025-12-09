@@ -29,6 +29,12 @@
             "description": "Raw HTML string to convert to PDF. (Required only for html-to-pdf action)",
             "editor": "textarea"
         },
+        "pdfBase64": {
+            "title": "PDF Base64 Data",
+            "type": "string",
+            "description": "Base64-encoded PDF data (alternative to pdfUrl for binary uploads).",
+            "editor": "textarea"
+        },
         "pageNumbers": {
             "title": "Page Numbers (Merge Only)",
             "type": "array",
@@ -38,6 +44,12 @@
                 "type": "integer"
             },
             "default": [0, 1]
+        },
+        "saveToKeyValueStore": {
+            "title": "Save to Key-Value Store",
+            "type": "boolean",
+            "description": "Whether to save the output PDF to Apify's Key-Value Store (generates download URL).",
+            "default": true
         }
     },
     "required": ["action"]

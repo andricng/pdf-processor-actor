@@ -45,11 +45,31 @@ apify push
 ```
 
 ### Step 3: Test on Apify
-Use this test input in Apify Console:
+Use these test inputs in Apify Console:
+
+**Extract Text from PDF:**
 ```json
 {
-  "operation": "extract-text",
+  "action": "extract-text",
   "pdfUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+}
+```
+
+**Convert HTML to PDF:**
+```json
+{
+  "action": "html-to-pdf",
+  "html": "<html><head><title>Test</title></head><body><h1>Hello World</h1><p>This HTML will be converted to PDF.</p></body></html>",
+  "saveToKeyValueStore": true
+}
+```
+
+**Convert URL to PDF:**
+```json
+{
+  "action": "url-to-pdf", 
+  "pdfUrl": "https://example.com",
+  "saveToKeyValueStore": true
 }
 ```
 
@@ -85,7 +105,7 @@ const analyzePolicyPDF = async (pdfUrl) => {
       'Authorization': `Bearer ${APIFY_TOKEN}`
     },
     body: JSON.stringify({
-      operation: 'extract-text',
+      action: 'extract-text',
       pdfUrl: pdfUrl
     })
   });
@@ -93,6 +113,24 @@ const analyzePolicyPDF = async (pdfUrl) => {
   // Process extracted text with your analysis logic
   const extractedData = await getResults(response.data.id);
   return analyzeInsuranceContent(extractedData);
+};
+
+// Convert insurance forms/reports to PDF
+const convertInsuranceFormToPDF = async (htmlContent) => {
+  const response = await fetch('https://api.apify.com/v2/acts/YOUR_USERNAME~pdf-processor/runs', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${APIFY_TOKEN}`
+    },
+    body: JSON.stringify({
+      action: 'html-to-pdf',
+      html: htmlContent,
+      saveToKeyValueStore: true
+    })
+  });
+  
+  return response.data;
 };
 ```
 
@@ -106,9 +144,11 @@ const analyzePolicyPDF = async (pdfUrl) => {
 
 Expected performance on Apify:
 - **Text Extraction**: ~1-2 seconds per 10 pages
-- **Page Merging**: ~0.5-1 second per 10 pages
-- **Memory Usage**: 128-256 MB typical
-- **Cost**: ~$0.001 per PDF page processed
+- **Page Merging**: ~0.5-1 second per 10 pages  
+- **HTML to PDF**: ~2-3 seconds per page (depends on complexity)
+- **URL to PDF**: ~3-5 seconds per page (depends on page load time)
+- **Memory Usage**: 256-512 MB typical (increased due to Chrome/Playwright)
+- **Cost**: ~$0.001-0.003 per PDF page processed
 
 ## 🎯 Next Steps
 
