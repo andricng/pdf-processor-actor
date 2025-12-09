@@ -6,25 +6,33 @@
         "action": {
             "title": "Action",
             "type": "string",
-            "description": "Choose which operation to perform on the PDF.",
+            "description": "Choose which operation to perform.",
             "editor": "select",
             "enum": [
                 "extract-text",
-                "merge-pages"
+                "merge-pages",
+                "html-to-pdf",
+                "url-to-pdf"
             ],
             "default": "extract-text"
         },
         "pdfUrl": {
-            "title": "PDF File URL",
+            "title": "PDF / Target URL",
             "type": "string",
-            "description": "The direct URL to the PDF file you want to process.",
+            "description": "Direct URL to a PDF (for extraction/merge) OR a Website URL (for url-to-pdf).",
             "editor": "textfield",
             "prefill": "https://raw.githubusercontent.com/mozilla/pdf.js/master/web/compressed.tracemonkey-pldi-09.pdf"
+        },
+        "html": {
+            "title": "HTML Content",
+            "type": "string",
+            "description": "Raw HTML string to convert to PDF. (Required only for html-to-pdf action)",
+            "editor": "textarea"
         },
         "pageNumbers": {
             "title": "Page Numbers (Merge Only)",
             "type": "array",
-            "description": "List of page indices (0-based) to extract and merge. Ignored if extracting text.",
+            "description": "List of page indices (0-based) to extract and merge.",
             "editor": "json",
             "items": {
                 "type": "integer"
@@ -32,5 +40,5 @@
             "default": [0, 1]
         }
     },
-    "required": ["action", "pdfUrl"]
+    "required": ["action"]
 }
