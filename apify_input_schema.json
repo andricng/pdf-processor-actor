@@ -1,0 +1,57 @@
+{
+  "title": "PDF Processor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "operation": {
+      "title": "Operation Type",
+      "type": "string",
+      "description": "Select the PDF operation to perform",
+      "editor": "select",
+      "enum": ["extract-text", "merge-pages"],
+      "default": "extract-text"
+    },
+    "pdfUrl": {
+      "title": "PDF URL",
+      "type": "string",
+      "description": "URL of the PDF file to process",
+      "editor": "textfield",
+      "example": "https://example.com/document.pdf",
+      "prefill": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+    },
+    "pdfBase64": {
+      "title": "PDF Base64 (Alternative)",
+      "type": "string",
+      "description": "Base64 encoded PDF content (use this OR pdfUrl, not both)",
+      "editor": "textarea",
+      "nullable": true
+    },
+    "pageNumbers": {
+      "title": "Page Numbers (for merge-pages)",
+      "type": "string",
+      "description": "Page indices to merge. Format: '0,1,2' or '[0,1,2]' (0-based indexing)",
+      "editor": "textfield",
+      "example": "0,2,4",
+      "nullable": true,
+      "sectionCaption": "Merge Pages Settings",
+      "sectionDescription": "Settings specific to the merge-pages operation"
+    },
+    "outputFormat": {
+      "title": "Output Format",
+      "type": "string",
+      "description": "Format for the output",
+      "editor": "select",
+      "enum": ["json", "pdf"],
+      "default": "json",
+      "nullable": true
+    },
+    "saveToKeyValueStore": {
+      "title": "Save to Key-Value Store",
+      "type": "boolean",
+      "description": "Save merged PDF to Apify's Key-Value Store",
+      "default": true,
+      "nullable": true
+    }
+  },
+  "required": ["operation", "pdfUrl"]
+}

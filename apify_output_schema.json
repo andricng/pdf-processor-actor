@@ -1,0 +1,66 @@
+{
+  "title": "PDF Processor Output",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "operation": {
+      "title": "Operation Performed",
+      "type": "string",
+      "description": "The operation that was performed"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string",
+      "description": "Status of the operation",
+      "enum": ["success", "error"]
+    },
+    "extractedText": {
+      "title": "Extracted Text Data",
+      "type": "array",
+      "description": "Array of page data (for extract-text operation)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "page_number": {
+            "type": "integer",
+            "description": "Zero-based page index"
+          },
+          "text_snippet": {
+            "type": "string",
+            "description": "First 2000 characters of text from the page"
+          }
+        }
+      },
+      "nullable": true
+    },
+    "mergedPdfUrl": {
+      "title": "Merged PDF URL",
+      "type": "string",
+      "description": "URL to download the merged PDF (for merge-pages operation)",
+      "nullable": true
+    },
+    "mergedPdfKey": {
+      "title": "Key-Value Store Key",
+      "type": "string",
+      "description": "Key in Apify's Key-Value Store where merged PDF is saved",
+      "nullable": true
+    },
+    "totalPages": {
+      "title": "Total Pages",
+      "type": "integer",
+      "description": "Total number of pages in the original PDF"
+    },
+    "processedPages": {
+      "title": "Processed Pages",
+      "type": "integer",
+      "description": "Number of pages processed"
+    },
+    "error": {
+      "title": "Error Message",
+      "type": "string",
+      "description": "Error message if operation failed",
+      "nullable": true
+    }
+  },
+  "required": ["operation", "status"]
+}

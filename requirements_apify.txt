@@ -1,0 +1,13 @@
+# Core dependencies
+fastapi==0.104.1
+uvicorn==0.24.0
+python-multipart==0.0.6
+pymupdf==1.23.8
+
+# Apify Actor SDK
+apify==1.5.1
+aiohttp==3.9.1
+
+# Optional: For running the FastAPI app standalone
+# Comment these out if only using as Apify Actor
+# pypdf==3.17.1

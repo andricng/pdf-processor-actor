@@ -1,0 +1,7 @@
+{
+  "name": "pdf-processor",
+  "version": "1.0.0",
+  "buildTag": "latest",
+  "env": null,
+  "template": "python"
+}

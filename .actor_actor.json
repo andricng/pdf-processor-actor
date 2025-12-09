@@ -1,0 +1,12 @@
+{
+  "actorSpecification": 1,
+  "name": "pdf-processor",
+  "version": "1.0.0",
+  "buildTag": "latest",
+  "env": null,
+  "defaultRunOptions": {
+    "build": "latest",
+    "timeoutSecs": 300,
+    "memoryMbytes": 256
+  }
+}

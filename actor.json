@@ -1,0 +1,47 @@
+{
+  "actorSpecification": 1,
+  "name": "pdf-processor",
+  "title": "PDF Text Extractor and Page Merger",
+  "description": "Process PDF files with two powerful operations: Extract text content from all pages or merge specific pages into a new PDF document. Built with high-performance PyMuPDF library.",
+  "version": "1.0.0",
+  "buildTag": "latest",
+  "readme": "# PDF Processor Actor\n\nA high-performance PDF processing tool that provides two main operations:\n\n## Features\n\n### 1. Extract Text\n- Extract text content from all pages of a PDF\n- Returns JSON with page numbers and text snippets (first 2000 chars per page)\n- Perfect for content analysis, indexing, or data extraction\n\n### 2. Merge Pages\n- Select specific pages from a PDF to create a new document\n- Supports both comma-separated (0,1,2) and JSON array ([0,1,2]) formats\n- Zero-based page indexing\n- Outputs a new PDF with only selected pages\n\n## Input\n\n- **operation**: Choose between 'extract-text' or 'merge-pages'\n- **pdfUrl**: URL of the PDF to process\n- **pdfBase64**: Alternative to URL - provide base64 encoded PDF\n- **pageNumbers**: For merge operation - specify pages to include\n- **saveToKeyValueStore**: Save output to Apify's Key-Value Store\n\n## Output\n\n- For text extraction: JSON array with page numbers and text snippets\n- For page merging: New PDF file with selected pages\n\n## Use Cases\n\n- Document analysis and indexing\n- Creating summary documents from large PDFs\n- Extracting specific sections from reports\n- PDF content validation\n- Automated document processing workflows",
+  "input": "./apify_input_schema.json",
+  "output": "./apify_output_schema.json",
+  "dockerfileTemplate": "Python",
+  "dockerImageName": "pdf-processor",
+  "dockerContextDir": "./",
+  "categories": [
+    "AUTOMATION",
+    "DATA_EXTRACTION",
+    "DOCUMENT_PROCESSING"
+  ],
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "PDF Processing Results",
+      "description": "Contains extracted text or references to processed PDFs",
+      "views": {
+        "extracted_text": {
+          "title": "Extracted Text",
+          "description": "Text content extracted from PDFs",
+          "transformation": {
+            "fields": [
+              "page_number",
+              "text_snippet"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "meta": {
+    "templateId": "python-fastapi",
+    "technologies": ["Python", "FastAPI", "PyMuPDF"],
+    "author": {
+      "name": "Your Name",
+      "email": "your.email@example.com"
+    },
+    "license": "MIT"
+  }
+}

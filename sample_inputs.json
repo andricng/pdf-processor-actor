@@ -1,0 +1,55 @@
+[
+  {
+    "name": "Extract Text from PDF",
+    "description": "Extract text content from all pages of a PDF document",
+    "input": {
+      "operation": "extract-text",
+      "pdfUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+      "outputFormat": "json",
+      "saveToKeyValueStore": false
+    }
+  },
+  {
+    "name": "Merge Specific Pages",
+    "description": "Create a new PDF with only pages 1, 3, and 5 from the original",
+    "input": {
+      "operation": "merge-pages",
+      "pdfUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+      "pageNumbers": "0,2,4",
+      "outputFormat": "pdf",
+      "saveToKeyValueStore": true
+    }
+  },
+  {
+    "name": "Merge Pages with JSON Array Format",
+    "description": "Merge pages using JSON array notation",
+    "input": {
+      "operation": "merge-pages",
+      "pdfUrl": "https://example.com/document.pdf",
+      "pageNumbers": "[0, 1, 3, 5, 7]",
+      "outputFormat": "pdf",
+      "saveToKeyValueStore": true
+    }
+  },
+  {
+    "name": "Extract Text with Base64 Input",
+    "description": "Extract text from a base64-encoded PDF",
+    "input": {
+      "operation": "extract-text",
+      "pdfBase64": "JVBERi0xLjQKJeLjz9MKNCAwIG9iago8PC9MZW5ndGggMzA+PgpzdHJlYW0KeJwr5HIK4TI2U...",
+      "outputFormat": "json",
+      "saveToKeyValueStore": false
+    }
+  },
+  {
+    "name": "Extract First 3 Pages Text",
+    "description": "Extract and merge only first 3 pages, then extract their text",
+    "input": {
+      "operation": "merge-pages",
+      "pdfUrl": "https://www.africau.edu/images/default/sample.pdf",
+      "pageNumbers": "0,1,2",
+      "outputFormat": "pdf",
+      "saveToKeyValueStore": true
+    }
+  }
+]
