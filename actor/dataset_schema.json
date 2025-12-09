@@ -1,0 +1,27 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "page_number": {
+                "type": "integer",
+                "description": "The page number (1-based index)."
+            },
+            "text_content": {
+                "type": "string",
+                "description": "The extracted text content."
+            }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "transformation": {
+                "fields": ["page_number", "text_content"]
+            },
+            "display": {
+                "component": "table"
+            }
+        }
+    }
+}

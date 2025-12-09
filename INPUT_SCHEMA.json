@@ -1,0 +1,36 @@
+{
+    "title": "PDF Processor Input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "action": {
+            "title": "Action",
+            "type": "string",
+            "description": "Choose which operation to perform on the PDF.",
+            "editor": "select",
+            "enum": [
+                "extract-text",
+                "merge-pages"
+            ],
+            "default": "extract-text"
+        },
+        "pdfUrl": {
+            "title": "PDF File URL",
+            "type": "string",
+            "description": "The direct URL to the PDF file you want to process.",
+            "editor": "textfield",
+            "prefill": "https://raw.githubusercontent.com/mozilla/pdf.js/master/web/compressed.tracemonkey-pldi-09.pdf"
+        },
+        "pageNumbers": {
+            "title": "Page Numbers (Merge Only)",
+            "type": "array",
+            "description": "List of page indices (0-based) to extract and merge. Ignored if extracting text.",
+            "editor": "json",
+            "items": {
+                "type": "integer"
+            },
+            "default": [0, 1]
+        }
+    },
+    "required": ["action", "pdfUrl"]
+}
