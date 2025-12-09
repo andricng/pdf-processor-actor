@@ -15,13 +15,19 @@ async def main():
         # Get input
         actor_input = await Actor.get_input() or {}
         
-        operation = actor_input.get('operation', 'extract-text')
+        # --- FIX IS HERE: Check for 'operation' OR 'action' ---
+        operation = actor_input.get('operation') or actor_input.get('action') or 'extract-text'
+        
         pdf_url = actor_input.get('pdfUrl')
         pdf_base64 = actor_input.get('pdfBase64')
-        page_numbers = actor_input.get('pageNumbers', '')
+        
+        # Handle pageNumbers that might come in as string or list/array
+        raw_page_numbers = actor_input.get('pageNumbers', [])
+        
         save_to_kvs = actor_input.get('saveToKeyValueStore', True)
         
         Actor.log.info(f'Starting {operation} operation...')
+        Actor.log.info(f'Full Input: {actor_input}') # Added logging to help debug
         
         try:
             # Get PDF content
@@ -46,28 +52,28 @@ async def main():
             # Process based on operation
             if operation == 'extract-text':
                 result = await extract_text(pdf_content)
+                # Save to dataset for extraction
+                await Actor.push_data({
+                    'operation': operation,
+                    'status': 'success',
+                    **result
+                })
+                
             elif operation == 'merge-pages':
-                result = await merge_pages(pdf_content, page_numbers, save_to_kvs)
+                # Pass the raw_page_numbers (list or string)
+                result = await merge_pages(pdf_content, raw_page_numbers, save_to_kvs)
+                # Merge usually doesn't push to dataset (it saves a file), 
+                # but we can push a status record if you like.
+                Actor.log.info(f"Merge Result Metadata: {result}")
+
             else:
                 raise ValueError(f'Unknown operation: {operation}')
-            
-            # Save to dataset
-            await Actor.push_data({
-                'operation': operation,
-                'status': 'success',
-                **result
-            })
             
             Actor.log.info(f'Operation {operation} completed successfully')
             
         except Exception as e:
             Actor.log.error(f'Error: {str(e)}')
-            await Actor.push_data({
-                'operation': operation,
-                'status': 'error',
-                'error': str(e)
-            })
-            raise
+            await Actor.fail(f'Run failed: {str(e)}') # Fail the run so n8n knows
 
 
 async def extract_text(pdf_content):
@@ -94,33 +100,41 @@ async def extract_text(pdf_content):
         }
 
 
-async def merge_pages(pdf_content, page_numbers_str, save_to_kvs):
+async def merge_pages(pdf_content, page_numbers_input, save_to_kvs):
     """Merge selected pages into a new PDF"""
     
-    # Parse page numbers
+    # 1. Handle Page Numbers Input (List or String)
+    selected_indices = []
     try:
-        if page_numbers_str.startswith("["):
-            selected_indices = json.loads(page_numbers_str)
-        else:
-            selected_indices = [int(x.strip()) for x in page_numbers_str.split(",")]
-    except:
-        raise ValueError(f"Invalid page_numbers format: {page_numbers_str}")
+        if isinstance(page_numbers_input, list):
+            # If n8n sent an actual array [0, 1, 2]
+            selected_indices = [int(x) for x in page_numbers_input]
+        elif isinstance(page_numbers_input, str):
+            # If n8n sent a string "[0, 1, 2]" or "0, 1, 2"
+            clean_str = page_numbers_input.strip()
+            if clean_str.startswith("["):
+                selected_indices = json.loads(clean_str)
+            else:
+                selected_indices = [int(x.strip()) for x in clean_str.split(",")]
+        elif isinstance(page_numbers_input, int):
+            # If user sent just a single number 0
+            selected_indices = [page_numbers_input]
+    except Exception as e:
+        raise ValueError(f"Invalid pageNumbers format: {page_numbers_input} | Error: {e}")
     
-    Actor.log.info(f'Merging pages: {selected_indices}')
+    Actor.log.info(f'Merging pages indices: {selected_indices}')
     
     # Process with PyMuPDF
     with fitz.open(stream=pdf_content, filetype="pdf") as src_doc:
-        # Create a new empty PDF
         out_doc = fitz.open()
         
-        # Copy only the selected pages
         pages_merged = 0
         for i in selected_indices:
-            if i < len(src_doc):
+            if 0 <= i < len(src_doc):
                 out_doc.insert_pdf(src_doc, from_page=i, to_page=i)
                 pages_merged += 1
             else:
-                Actor.log.warning(f'Page {i} not found in document (total pages: {len(src_doc)})')
+                Actor.log.warning(f'Page {i} out of bounds (total: {len(src_doc)})')
         
         # Save to memory buffer
         output_stream = io.BytesIO()
@@ -132,13 +146,19 @@ async def merge_pages(pdf_content, page_numbers_str, save_to_kvs):
             'processedPages': pages_merged
         }
         
-        # Save to Key-Value Store if requested
+        # Save to Key-Value Store
         if save_to_kvs:
-            key = f'merged_pdf_{Actor.get_env().actor_run_id}.pdf'
+            # We use a fixed key 'OUTPUT_PDF' so n8n can easily find it every time
+            key = 'OUTPUT_PDF' 
+            
             await Actor.set_value(key, output_stream.getvalue(), content_type='application/pdf')
+            
+            # Construct the download URL
+            store_id = Actor.get_env().default_key_value_store_id
             result['mergedPdfKey'] = key
-            result['mergedPdfUrl'] = f'https://api.apify.com/v2/key-value-stores/{Actor.get_env().default_key_value_store_id}/records/{key}'
-            Actor.log.info(f'Saved merged PDF to Key-Value Store: {key}')
+            result['downloadUrl'] = f'https://api.apify.com/v2/key-value-stores/{store_id}/records/{key}'
+            
+            Actor.log.info(f'Saved merged PDF to Key-Value Store. Key: {key}')
         
         return result
 
