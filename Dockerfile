@@ -1,11 +1,9 @@
-# Use Apify's Python base image
-FROM apify/actor-python:3.11
+# CHANGE THIS LINE: Use the Playwright image instead of standard Python
+FROM apify/actor-python-playwright:3.11
 
-# Copy all source files
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
+
 COPY . ./
 
-# Install Python dependencies
-RUN pip install -r requirements_apify.txt
-
-# Run the main script
-CMD ["python", "main.py"]
+CMD ["python3", "main.py"]
