@@ -1,23 +1,33 @@
 # PDF Processor - Apify Actor Deployment Guide
 
 ## Overview
-This PDF Processor provides two main operations via Apify Actor:
+This PDF Processor provides four main operations via Apify Actor:
 1. **Extract Text** - Extract text content from all PDF pages
 2. **Merge Pages** - Create new PDFs with selected pages only
+3. **HTML to PDF** - Convert HTML content to PDF using Playwright
+4. **URL to PDF** - Convert web pages to PDF using Playwright
 
 ## Files Structure
 
 ```
 pdf-processor-actor/
 ├── main.py                    # Apify Actor wrapper (main entry point)
-├── app.py                     # Your original FastAPI application
-├── requirements_apify.txt     # Dependencies for Apify deployment
-├── requirements.txt           # Original dependencies (for standalone)
+├── requirements.txt           # Dependencies for Apify deployment
+├── requirements_apify.txt     # Alternative requirements file
 ├── Dockerfile                 # Docker configuration for Apify
 ├── actor.json                 # Apify Actor configuration
-├── apify_input_schema.json   # Input schema definition
+├── INPUT_SCHEMA.json          # Input schema definition
+├── apify_input_schema.json   # Legacy input schema
 ├── apify_output_schema.json  # Output schema definition
 ├── sample_inputs.json         # Example inputs for testing
+├── test_local.py              # Local testing script
+├── n8n_workflow_example.json  # n8n integration example
+├── n8n_direct_api_workflow.json # n8n direct API workflow
+├── QUICK_START.md            # Quick start guide
+├── apify.json                # Apify configuration
+├── actor/                    # Actor configuration directory
+│   ├── actor.json
+│   └── dataset_schema.json
 └── README.md                  # This file
 ```
 
@@ -76,18 +86,44 @@ In Apify Console:
 2. Go to "Settings" tab
 3. Set the following:
    - **Build tag**: `latest`
-   - **Memory**: `256 MB` (minimum, increase for large PDFs)
-   - **Timeout**: `300 seconds` (adjust based on PDF size)
+   - **Memory**: `512 MB` (minimum, increase for complex webpages or large PDFs)
+   - **Timeout**: `300 seconds` (adjust based on PDF size and webpage complexity)
 
 ### 4. Test Your Actor
 
 1. Go to the "Input" tab
 2. Use one of the sample inputs:
 
+**Extract Text:**
 ```json
 {
-  "operation": "extract-text",
+  "action": "extract-text",
   "pdfUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+}
+```
+
+**Merge Pages:**
+```json
+{
+  "action": "merge-pages",
+  "pdfUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+  "pageNumbers": [0, 2, 4]
+}
+```
+
+**HTML to PDF:**
+```json
+{
+  "action": "html-to-pdf",
+  "html": "<html><body><h1>Hello World</h1><p>This is a test PDF.</p></body></html>"
+}
+```
+
+**URL to PDF:**
+```json
+{
+  "action": "url-to-pdf",
+  "pdfUrl": "https://example.com"
 }
 ```
 
@@ -106,8 +142,20 @@ actor = client.actor('YOUR_USERNAME/pdf-processor')
 
 # Extract text
 run = actor.call(run_input={
-    "operation": "extract-text",
+    "action": "extract-text",
     "pdfUrl": "https://example.com/document.pdf"
+})
+
+# HTML to PDF
+run = actor.call(run_input={
+    "action": "html-to-pdf",
+    "html": "<html><body><h1>Invoice</h1><p>Amount: $100</p></body></html>"
+})
+
+# URL to PDF
+run = actor.call(run_input={
+    "action": "url-to-pdf",
+    "pdfUrl": "https://example.com"
 })
 
 # Get results
@@ -123,8 +171,26 @@ curl -X POST https://api.apify.com/v2/acts/YOUR_USERNAME~pdf-processor/runs \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_API_TOKEN" \
   -d '{
-    "operation": "extract-text",
+    "action": "extract-text",
     "pdfUrl": "https://example.com/document.pdf"
+  }'
+
+# HTML to PDF
+curl -X POST https://api.apify.com/v2/acts/YOUR_USERNAME~pdf-processor/runs \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -d '{
+    "action": "html-to-pdf",
+    "html": "<html><body><h1>Invoice</h1></body></html>"
+  }'
+
+# URL to PDF
+curl -X POST https://api.apify.com/v2/acts/YOUR_USERNAME~pdf-processor/runs \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -d '{
+    "action": "url-to-pdf", 
+    "pdfUrl": "https://example.com"
   }'
 ```
 
@@ -136,15 +202,20 @@ curl -X POST https://api.apify.com/v2/acts/YOUR_USERNAME~pdf-processor/runs \
 
 ## Cost Estimation
 
-- **Compute Units**: ~0.001 CU per page for text extraction
-- **Storage**: Minimal for text, ~1 MB per 100 pages for merged PDFs
-- **Bandwidth**: Depends on PDF size (input + output)
+- **Compute Units**: 
+  - Text extraction: ~0.001 CU per page
+  - Page merging: ~0.002 CU per page
+  - HTML/URL to PDF: ~0.005-0.02 CU (depends on complexity and load time)
+- **Storage**: Minimal for text, ~1 MB per 100 pages for generated PDFs
+- **Bandwidth**: Depends on PDF/webpage size (input + output)
 
 ## Limitations
 
 - Maximum PDF size: 100 MB (configurable)
-- Maximum pages to process: 1000 (configurable)
+- Maximum pages to process: 1000 (configurable) 
 - Timeout: 5 minutes default (configurable)
+- HTML/URL to PDF: Requires Playwright/Chrome (included in Docker image)
+- Complex JavaScript sites may need additional wait time
 
 ## Support
 
