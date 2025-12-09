@@ -9,13 +9,14 @@ import base64
 import io
 import fitz  # PyMuPDF
 import json
+import os  # <--- ADDED THIS
 
 async def main():
     async with Actor:
         # Get input
         actor_input = await Actor.get_input() or {}
         
-        # --- FIX IS HERE: Check for 'operation' OR 'action' ---
+        # Check for 'operation' OR 'action'
         operation = actor_input.get('operation') or actor_input.get('action') or 'extract-text'
         
         pdf_url = actor_input.get('pdfUrl')
@@ -27,7 +28,7 @@ async def main():
         save_to_kvs = actor_input.get('saveToKeyValueStore', True)
         
         Actor.log.info(f'Starting {operation} operation...')
-        Actor.log.info(f'Full Input: {actor_input}') # Added logging to help debug
+        Actor.log.info(f'Full Input: {actor_input}')
         
         try:
             # Get PDF content
@@ -62,8 +63,6 @@ async def main():
             elif operation == 'merge-pages':
                 # Pass the raw_page_numbers (list or string)
                 result = await merge_pages(pdf_content, raw_page_numbers, save_to_kvs)
-                # Merge usually doesn't push to dataset (it saves a file), 
-                # but we can push a status record if you like.
                 Actor.log.info(f"Merge Result Metadata: {result}")
 
             else:
@@ -73,7 +72,8 @@ async def main():
             
         except Exception as e:
             Actor.log.error(f'Error: {str(e)}')
-            await Actor.fail(f'Run failed: {str(e)}') # Fail the run so n8n knows
+            # --- FIX: Use named argument for status_message ---
+            await Actor.fail(status_message=f'Run failed: {str(e)}')
 
 
 async def extract_text(pdf_content):
@@ -107,17 +107,14 @@ async def merge_pages(pdf_content, page_numbers_input, save_to_kvs):
     selected_indices = []
     try:
         if isinstance(page_numbers_input, list):
-            # If n8n sent an actual array [0, 1, 2]
             selected_indices = [int(x) for x in page_numbers_input]
         elif isinstance(page_numbers_input, str):
-            # If n8n sent a string "[0, 1, 2]" or "0, 1, 2"
             clean_str = page_numbers_input.strip()
             if clean_str.startswith("["):
                 selected_indices = json.loads(clean_str)
             else:
                 selected_indices = [int(x.strip()) for x in clean_str.split(",")]
         elif isinstance(page_numbers_input, int):
-            # If user sent just a single number 0
             selected_indices = [page_numbers_input]
     except Exception as e:
         raise ValueError(f"Invalid pageNumbers format: {page_numbers_input} | Error: {e}")
@@ -148,21 +145,12 @@ async def merge_pages(pdf_content, page_numbers_input, save_to_kvs):
         
         # Save to Key-Value Store
         if save_to_kvs:
-            # We use a fixed key 'OUTPUT_PDF' so n8n can easily find it every time
             key = 'OUTPUT_PDF' 
             
             await Actor.set_value(key, output_stream.getvalue(), content_type='application/pdf')
             
-            # Construct the download URL
-            store_id = Actor.get_env().default_key_value_store_id
-            result['mergedPdfKey'] = key
-            result['downloadUrl'] = f'https://api.apify.com/v2/key-value-stores/{store_id}/records/{key}'
+            # --- FIX: Get Store ID via os.getenv ---
+            store_id = os.getenv('APIFY_DEFAULT_KEY_VALUE_STORE_ID')
             
-            Actor.log.info(f'Saved merged PDF to Key-Value Store. Key: {key}')
-        
-        return result
-
-
-if __name__ == '__main__':
-    import asyncio
-    asyncio.run(main())
+            result['mergedPdfKey'] = key
+            # Construct URL
